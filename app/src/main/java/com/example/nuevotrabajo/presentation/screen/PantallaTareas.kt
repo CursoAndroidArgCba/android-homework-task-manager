@@ -108,9 +108,9 @@ fun PantallaTareas(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Button(
-                                onClick = { onCompletarTarea(tarea.id) }
+                                onClick = { tareaEnEdicion = tarea }
                             ) {
-                                Text(text = "Completar")
+                                Text(text = "Editar")
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             Button(
