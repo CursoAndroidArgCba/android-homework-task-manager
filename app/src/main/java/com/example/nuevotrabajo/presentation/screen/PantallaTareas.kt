@@ -67,7 +67,7 @@ fun PantallaTareas(
         ) {
             Text(
                 text = "Crear Tarea",
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
 
