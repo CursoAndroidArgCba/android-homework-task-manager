@@ -67,7 +67,7 @@ fun PantallaTareas(
         ) {
             Text(
                 text = "Eliminar Tareas",
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
 
