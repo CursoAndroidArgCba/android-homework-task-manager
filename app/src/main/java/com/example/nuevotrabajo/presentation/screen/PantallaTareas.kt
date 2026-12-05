@@ -65,7 +65,10 @@ fun PantallaTareas(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Crear Tarea")
+            Text(
+                text = "Eliminar Tareas",
+                color = MaterialTheme.colorScheme.error
+            )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
