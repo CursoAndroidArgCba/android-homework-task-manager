@@ -23,6 +23,7 @@ import com.example.nuevotrabajo.domain.model.Tarea
 - 3. Principio SOLID aplicado: Principio de Responsabilidad Única (SRP). ya que la única misión
 - de esta pantalla es encargarse del diseño visual y de la interfaz de usuario.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaTareas(
     tareas: List<Tarea>,
@@ -36,91 +37,150 @@ fun PantallaTareas(
     var textoDescripcion by remember { mutableStateOf("") }
     var tareaEnEdicion by remember { mutableStateOf<Tarea?>(null) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        OutlinedTextField(
-            value = textoTitulo,
-            onValueChange = { textoTitulo = it },
-            label = { Text("Título de la tarea") },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        OutlinedTextField(
-            value = textoDescripcion,
-            onValueChange = { textoDescripcion = it },
-            label = { Text("Descripción (opcional)") },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Button(
-            onClick = {
-                if (textoTitulo.isNotBlank()) {
-                    onAgregarTarea(textoTitulo, textoDescripcion.ifBlank { null })
-                    textoTitulo = ""
-                    textoDescripcion = ""
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = "Crear Tarea",
-                color = MaterialTheme.colorScheme.onPrimary
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Gestor de Tareas") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
             )
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        LazyColumn(
-            modifier = Modifier.weight(1f)
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            items(tareas, key = { it.id }) { tarea ->
-                Card(
+            // Formulario de Nueva Tarea
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Nueva Tarea",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    OutlinedTextField(
+                        value = textoTitulo,
+                        onValueChange = { textoTitulo = it },
+                        label = { Text("Título de la tarea") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = textoDescripcion,
+                        onValueChange = { textoDescripcion = it },
+                        label = { Text("Descripción (opcional)") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Button(
+                        onClick = {
+                            if (textoTitulo.isNotBlank()) {
+                                onAgregarTarea(textoTitulo, textoDescripcion.ifBlank { null })
+                                textoTitulo = ""
+                                textoDescripcion = ""
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "Crear Tarea",
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                }
+            }
+
+            // Seccion: Lista de Tareas
+            Text(
+                text = "Lista de Tareas",
+                style = MaterialTheme.typography.titleLarge
+            )
+
+            if (tareas.isEmpty()) {
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp)
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .padding(16.dp)
-                            .fillMaxWidth()
-                    ) {
-                        Text(text = tarea.titulo, style = MaterialTheme.typography.titleMedium)
-                        tarea.descripcion?.let {
-                            Text(text = it, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = if (tarea.estaCompletada) "Estado: Completada" else "Estado: Pendiente",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (tarea.estaCompletada) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Row(
+                    Text(
+                        text = "No hay tareas registradas. ¡Crea una nueva!",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(tareas, key = { it.id }) { tarea ->
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                         ) {
-                            Checkbox(
-                                checked = tarea.estaCompletada,
-                                onCheckedChange = {  onCambiarEstado(tarea.id) }
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Button(
-                                onClick = { tareaEnEdicion = tarea }
+                            Column(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .fillMaxWidth()
                             ) {
-                                Text(text = "Editar")
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Button(
-                                onClick = { onEliminarTarea(tarea.id) },
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                            ) {
-                                Text(text = "Eliminar", color = MaterialTheme.colorScheme.onError)
+                                Text(
+                                    text = tarea.titulo,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                tarea.descripcion?.let {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = it,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = if (tarea.estaCompletada) "Estado: Completada" else "Estado: Pendiente",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (tarea.estaCompletada) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                                )
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Checkbox(
+                                        checked = tarea.estaCompletada,
+                                        onCheckedChange = { onCambiarEstado(tarea.id) }
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Button(
+                                        onClick = { tareaEnEdicion = tarea }
+                                    ) {
+                                        Text(text = "Editar")
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Button(
+                                        onClick = { onEliminarTarea(tarea.id) },
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                                    ) {
+                                        Text(text = "Eliminar", color = MaterialTheme.colorScheme.onError)
+                                    }
+                                }
                             }
                         }
                     }
