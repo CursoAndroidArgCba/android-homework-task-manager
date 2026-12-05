@@ -104,13 +104,13 @@ fun PantallaTareas(
                         ) {
                             Checkbox(
                                 checked = tarea.estaCompletada,
-                                onCheckedChange = { onCambiarEstado(tarea.id) }
+                                onCheckedChange = {  onCambiarEstado(tarea.id) }
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Button(
                                 onClick = { tareaEnEdicion = tarea }
                             ) {
-                                Text(text = "Completar")
+                                Text(text = "Editar")
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             Button(
